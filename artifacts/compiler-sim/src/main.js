@@ -1,5 +1,32 @@
 // Visual Compiler Simulator — Main Script
 
+// ── Speed control (must be first — used by all delay() calls) ────────────────
+const SPEED_LEVELS = {
+  1: { label: 'Very Slow', mult: 8 },
+  2: { label: 'Slow',      mult: 4 },
+  3: { label: 'Normal',    mult: 2 },
+  4: { label: 'Fast',      mult: 0.8 },
+  5: { label: 'Very Fast', mult: 0.2 },
+};
+
+const speedSlider = document.getElementById('speed-slider');
+const speedValueEl = document.getElementById('speed-value');
+
+speedSlider.addEventListener('input', () => {
+  speedValueEl.textContent = SPEED_LEVELS[speedSlider.value]?.label ?? 'Normal';
+});
+speedValueEl.textContent = SPEED_LEVELS[speedSlider.value]?.label ?? 'Normal';
+
+function getSpeedMult() {
+  return SPEED_LEVELS[speedSlider.value]?.mult ?? 2;
+}
+
+function delay(ms) {
+  return new Promise(r => setTimeout(r, ms * getSpeedMult()));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 const SAMPLES = {
   c: `#include <stdio.h>
 
@@ -625,36 +652,8 @@ async function animateParseTree(tree, canvas) {
     ctx.textBaseline = 'middle';
     ctx.fillText(node.label, node.x, node.y);
 
-    await delay(60);
+    await delay(150);
   }
-}
-
-// ── Speed control ────────────────────────────────────────────────────────────
-const SPEED_LEVELS = {
-  1: { label: 'Very Slow', mult: 6 },
-  2: { label: 'Slow',      mult: 3 },
-  3: { label: 'Normal',    mult: 1.5 },
-  4: { label: 'Fast',      mult: 0.7 },
-  5: { label: 'Very Fast', mult: 0.25 },
-};
-
-const speedSlider = document.getElementById('speed-slider');
-const speedValueEl = document.getElementById('speed-value');
-
-function getSpeedMult() {
-  return SPEED_LEVELS[speedSlider.value]?.mult ?? 1.5;
-}
-
-speedSlider.addEventListener('input', () => {
-  speedValueEl.textContent = SPEED_LEVELS[speedSlider.value]?.label ?? 'Normal';
-});
-
-// initialise label
-speedValueEl.textContent = SPEED_LEVELS[speedSlider.value]?.label ?? 'Normal';
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-function delay(ms) {
-  return new Promise(r => setTimeout(r, ms * getSpeedMult()));
 }
 
 async function animateTokenTable(tokens) {
@@ -678,7 +677,7 @@ async function animateTokenTable(tokens) {
       <td style="color:var(--text3)">${describeToken(t)}</td>
     `;
     tbody.appendChild(tr);
-    if (i % 4 === 0) await delay(40);
+    await delay(70);
   }
 }
 
@@ -791,7 +790,7 @@ async function runPipeline() {
   const irLines = irCode.split('\n');
   for (const line of irLines) {
     irEl.textContent += line + '\n';
-    await delay(30);
+    await delay(120);
   }
   setPhaseStatus('ir', 'done');
   await delay(800);
@@ -807,7 +806,7 @@ async function runPipeline() {
   const optLines = optimized.split('\n');
   for (const line of optLines) {
     optAfterEl.textContent += line + '\n';
-    await delay(25);
+    await delay(100);
   }
   const notesDiv = document.getElementById('opt-notes');
   notesDiv.innerHTML = '';
@@ -834,7 +833,7 @@ async function runPipeline() {
   const targetLines = targetCode.split('\n');
   for (const line of targetLines) {
     targetEl.textContent += line + '\n';
-    await delay(20);
+    await delay(90);
   }
   setPhaseStatus('target', 'done');
   await delay(800);
