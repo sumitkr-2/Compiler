@@ -23,6 +23,15 @@
           <option value="cpp">C++</option>
           <option value="python">Python</option>
         </select>
+        <div class="speed-control">
+          <span class="speed-label">Speed</span>
+          <div class="speed-slider-wrap">
+            <span class="speed-hint">Slow</span>
+            <input type="range" id="speed-slider" min="1" max="5" value="3" step="1" class="speed-slider">
+            <span class="speed-hint">Fast</span>
+          </div>
+          <span id="speed-value" class="speed-value">Normal</span>
+        </div>
         <button id="run-btn" class="btn btn-primary">▶ Run &amp; Animate</button>
         <button id="play-btn" class="btn btn-secondary">⟳ Replay</button>
       </div>

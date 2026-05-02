@@ -629,9 +629,32 @@ async function animateParseTree(tree, canvas) {
   }
 }
 
+// ── Speed control ────────────────────────────────────────────────────────────
+const SPEED_LEVELS = {
+  1: { label: 'Very Slow', mult: 6 },
+  2: { label: 'Slow',      mult: 3 },
+  3: { label: 'Normal',    mult: 1.5 },
+  4: { label: 'Fast',      mult: 0.7 },
+  5: { label: 'Very Fast', mult: 0.25 },
+};
+
+const speedSlider = document.getElementById('speed-slider');
+const speedValueEl = document.getElementById('speed-value');
+
+function getSpeedMult() {
+  return SPEED_LEVELS[speedSlider.value]?.mult ?? 1.5;
+}
+
+speedSlider.addEventListener('input', () => {
+  speedValueEl.textContent = SPEED_LEVELS[speedSlider.value]?.label ?? 'Normal';
+});
+
+// initialise label
+speedValueEl.textContent = SPEED_LEVELS[speedSlider.value]?.label ?? 'Normal';
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function delay(ms) {
-  return new Promise(r => setTimeout(r, ms));
+  return new Promise(r => setTimeout(r, ms * getSpeedMult()));
 }
 
 async function animateTokenTable(tokens) {

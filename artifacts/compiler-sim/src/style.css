@@ -76,6 +76,71 @@ html, body, #app {
 .btn-secondary { background: var(--bg3); border-color: var(--border); color: var(--text2); }
 .btn-secondary:hover { border-color: var(--accent); color: var(--text); }
 
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.speed-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.speed-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.speed-hint {
+  font-size: 10px;
+  color: var(--text3);
+  white-space: nowrap;
+}
+.speed-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg4);
+  outline: none;
+  cursor: pointer;
+}
+.speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--bg2);
+  transition: background 0.15s;
+}
+.speed-slider::-webkit-slider-thumb:hover { background: #79c0ff; }
+.speed-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--bg2);
+}
+.speed-value {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 36px;
+  text-align: right;
+}
+
 .main-layout {
   display: flex;
   height: calc(100vh - var(--header-h));
