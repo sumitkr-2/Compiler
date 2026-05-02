@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual Compiler Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">⚙</span>
+          <span class="logo-text">Visual Compiler Simulator</span>
+        </div>
+      </div>
+      <div class="header-controls">
+        <select id="language-select" class="lang-select">
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+          <option value="python">Python</option>
+        </select>
+        <button id="run-btn" class="btn btn-primary">▶ Run &amp; Animate</button>
+        <button id="play-btn" class="btn btn-secondary">⟳ Replay</button>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <div class="editor-panel">
+        <div class="panel-header">
+          <span>Source Code</span>
+          <span id="editor-lang-badge" class="lang-badge">C</span>
+        </div>
+        <div id="monaco-editor"></div>
+      </div>
+
+      <div class="viz-panel">
+        <div class="phase-tabs">
+          <button class="phase-tab active" data-phase="preprocessing">① Preprocessing</button>
+          <button class="phase-tab" data-phase="lexical">② Lexical</button>
+          <button class="phase-tab" data-phase="syntax">③ Syntax</button>
+          <button class="phase-tab" data-phase="semantic">④ Semantic</button>
+          <button class="phase-tab" data-phase="ir">⑤ IR Code</button>
+          <button class="phase-tab" data-phase="optimization">⑥ Optimization</button>
+          <button class="phase-tab" data-phase="target">⑦ Target Code</button>
+          <button class="phase-tab" data-phase="execution">⑧ Execution</button>
+        </div>
+
+        <div class="phase-content">
+          <div id="phase-preprocessing" class="phase-view active">
+            <div class="phase-title">Preprocessing <span class="phase-badge" id="badge-preprocessing">Waiting</span></div>
+            <div class="phase-split">
+              <div>
+                <div class="sub-label">Before</div>
+                <pre id="pre-before" class="code-box"></pre>
+              </div>
+              <div>
+                <div class="sub-label">After (comments removed)</div>
+                <pre id="pre-after" class="code-box highlight-green"></pre>
+              </div>
+            </div>
+          </div>
+
+          <div id="phase-lexical" class="phase-view">
+            <div class="phase-title">Lexical Analysis <span class="phase-badge" id="badge-lexical">Waiting</span></div>
+            <div class="token-stats" id="token-stats"></div>
+            <div class="table-wrap">
+              <table class="token-table">
+                <thead>
+                  <tr><th>#</th><th>Token</th><th>Type</th><th>Value</th></tr>
+                </thead>
+                <tbody id="token-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="phase-syntax" class="phase-view">
+            <div class="phase-title">Syntax Analysis – Parse Tree <span class="phase-badge" id="badge-syntax">Waiting</span></div>
+            <canvas id="parse-canvas"></canvas>
+          </div>
+
+          <div id="phase-semantic" class="phase-view">
+            <div class="phase-title">Semantic Analysis <span class="phase-badge" id="badge-semantic">Waiting</span></div>
+            <div id="semantic-errors" class="semantic-errors"></div>
+            <div class="sub-label" style="margin-top:12px;">Symbol Table</div>
+            <div class="table-wrap">
+              <table class="token-table">
+                <thead>
+                  <tr><th>Name</th><th>Type</th><th>Scope</th><th>Declared</th><th>Used</th></tr>
+                </thead>
+                <tbody id="symbol-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="phase-ir" class="phase-view">
+            <div class="phase-title">Intermediate Representation (3-Address Code) <span class="phase-badge" id="badge-ir">Waiting</span></div>
+            <pre id="ir-code" class="code-box ir-box"></pre>
+          </div>
+
+          <div id="phase-optimization" class="phase-view">
+            <div class="phase-title">Optimization (Constant Folding) <span class="phase-badge" id="badge-optimization">Waiting</span></div>
+            <div class="phase-split">
+              <div>
+                <div class="sub-label">Before Optimization</div>
+                <pre id="opt-before" class="code-box"></pre>
+              </div>
+              <div>
+                <div class="sub-label">After Optimization</div>
+                <pre id="opt-after" class="code-box highlight-green"></pre>
+              </div>
+            </div>
+            <div id="opt-notes" class="opt-notes"></div>
+          </div>
+
+          <div id="phase-target" class="phase-view">
+            <div class="phase-title">Target Code (Pseudo Assembly) <span class="phase-badge" id="badge-target">Waiting</span></div>
+            <pre id="target-code" class="code-box asm-box"></pre>
+          </div>
+
+          <div id="phase-execution" class="phase-view">
+            <div class="phase-title">Execution <span class="phase-badge" id="badge-execution">Waiting</span></div>
+            <div id="exec-status" class="exec-status"></div>
+            <div class="sub-label">Program Output</div>
+            <pre id="exec-output" class="code-box exec-box"></pre>
+            <div id="exec-error" class="exec-error"></div>
+          </div>
+        </div>
+
+        <div id="pipeline-progress" class="pipeline-progress">
+          <div class="progress-step" data-step="preprocessing">Pre</div>
+          <div class="progress-arrow">›</div>
+          <div class="progress-step" data-step="lexical">Lex</div>
+          <div class="progress-arrow">›</div>
+          <div class="progress-step" data-step="syntax">Syn</div>
+          <div class="progress-arrow">›</div>
+          <div class="progress-step" data-step="semantic">Sem</div>
+          <div class="progress-arrow">›</div>
+          <div class="progress-step" data-step="ir">IR</div>
+          <div class="progress-arrow">›</div>
+          <div class="progress-step" data-step="optimization">Opt</div>
+          <div class="progress-arrow">›</div>
+          <div class="progress-step" data-step="target">Asm</div>
+          <div class="progress-arrow">›</div>
+          <div class="progress-step" data-step="execution">Run</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs/loader.js"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Visual Compiler Simulator"
+version = "1.0.0"
+id = "artifacts/compiler-sim"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22210
+
+[services.development]
+run = "pnpm --filter @workspace/compiler-sim run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/compiler-sim", "run", "build" ]
+publicDir = "artifacts/compiler-sim/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22210"
+BASE_PATH = "/"
